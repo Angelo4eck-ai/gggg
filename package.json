@@ -1,0 +1,17 @@
+{
+  "name": "family-messenger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Семейный Мессенджер: десктоп (Electron) + сервер + веб-клиент",
+  "scripts": {
+    "install:all":    "npm --prefix server install && npm --prefix client install && npm --prefix desktop install",
+    "build:client":   "npm --prefix client run build",
+    "desktop":        "npm run build:client && npm --prefix desktop start",
+    "desktop:dev":    "npm --prefix desktop start",
+    "dist:win":       "npm run build:client && npm --prefix desktop run dist:win",
+    "dist:mac":       "npm run build:client && npm --prefix desktop run dist:mac",
+    "dist:linux":     "npm run build:client && npm --prefix desktop run dist:linux",
+    "server":         "npm --prefix server start",
+    "client":         "npm --prefix client run dev"
+  }
+}

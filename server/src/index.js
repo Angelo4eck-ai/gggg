@@ -22,7 +22,9 @@ const app = express();
 app.use(cors({ origin: CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: '2mb' }));
 
-const uploadDir = path.resolve(__dirname, '..', process.env.UPLOAD_DIR || 'uploads');
+const uploadDir = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.resolve(__dirname, '..', 'uploads');
 app.use('/uploads', express.static(uploadDir, { maxAge: '30d' }));
 
 app.get('/health', (_req, res) => res.json({ ok: true, time: Date.now() }));
@@ -32,7 +34,9 @@ app.use('/api/users',   userRoutes);
 app.use('/api/chats',   chatRoutes);
 app.use('/api/uploads', uploadRoutes);
 
-const clientDist = path.resolve(__dirname, '..', '..', 'client', 'dist');
+const clientDist = process.env.CLIENT_DIR
+  ? path.resolve(process.env.CLIENT_DIR)
+  : path.resolve(__dirname, '..', '..', 'client', 'dist');
 const fs = require('fs');
 if (fs.existsSync(clientDist)) {
   app.use(express.static(clientDist));
@@ -140,6 +144,19 @@ app.locals.broadcastChatToMembers = broadcastChatToMembers;
 
 app.use((req, _res, next) => { req.app.locals.broadcastChatToMembers = broadcastChatToMembers; next(); });
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[messenger-server] listening on http://0.0.0.0:${PORT}`);
-});
+function start(port = PORT, host = '0.0.0.0') {
+  return new Promise((resolve) => {
+    server.listen(port, host, () => {
+      const addr = server.address();
+      const realPort = typeof addr === 'object' && addr ? addr.port : port;
+      console.log(`[messenger-server] listening on http://${host}:${realPort}`);
+      resolve({ server, io, port: realPort });
+    });
+  });
+}
+
+if (require.main === module) {
+  start();
+}
+
+module.exports = { start, app, server, io };
